@@ -95,6 +95,20 @@
   details code{background:var(--navy-soft);padding:1px 5px;border-radius:4px;font-size:13px}
   footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 28px}
   .nochart{display:none;color:var(--muted);font-size:13px}
+  .qa-sum{display:inline-block;margin-bottom:14px;padding:6px 14px;border-radius:8px;font-weight:700}
+  .qa-sum.pass{background:var(--green-soft);color:var(--green)}
+  .qa-sum.fail{background:var(--red-soft);color:var(--red)}
+  .qa-case{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+  .qa-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+  .qa-head h4{margin:0;font-size:15px;color:var(--navy)}
+  .qa-in{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+  .qa-load{border:1px solid var(--navy);background:#fff;color:var(--navy);padding:4px 12px;border-radius:6px;cursor:pointer;font-family:inherit;font-size:13px}
+  .qa-load:hover{background:var(--navy);color:#fff}
+  .qa-case table td.ok{color:var(--green);font-weight:700}
+  .qa-case table td.bad{color:var(--red);font-weight:700}
+  .qa-hand summary,details.qa-hand summary{font-size:15px}
+  .qa-hand table th,.qa-hand table td{font-size:13px}
+  .log li{margin-bottom:8px}
   @media (max-width:1000px){
     .wrap{grid-template-columns:1fr;padding:16px}
     aside{position:static;max-height:none}
@@ -206,9 +220,49 @@
         </div>
       </details>
     </section>
+
+    <section class="card" id="qa">
+      <h2>驗收測試：手算對照</h2>
+      <div class="sub">「手算預期值」為依公式逐步手算的結果，寫死在程式中；「模型輸出」為網頁每次載入時，以相同輸入實際執行計算函式的結果。差異在容許誤差內即判定通過。按「載入此組輸入」可把該組假設帶入左側，自行核對。</div>
+      <div id="qaSummary" class="qa-sum"></div>
+      <div id="qaCases"></div>
+      <details class="qa-hand">
+        <summary>測試 1 的手算過程（基準情境）</summary>
+        <div class="body">
+          <p><b>進場</b>：企業價值 = 100 × 9 = 900；債務 = 900 × 55% = 495；股權投入 = 900 − 495 = 405</p>
+          <div class="tscroll"><table>
+            <tr><th>年度</th><th>EBITDA = 上年 × 1.07</th><th>利息 = 期初債務 × 7%</th><th>可用現金流 = EBITDA × 55% − 利息</th><th>期末債務</th></tr>
+            <tr><td>1</td><td>107.00</td><td>495 × 7% = 34.65</td><td>58.85 − 34.65 = 24.20</td><td>495 − 24.20 = 470.80</td></tr>
+            <tr><td>2</td><td>114.49</td><td>470.80 × 7% = 32.96</td><td>62.97 − 32.96 = 30.01</td><td>440.79</td></tr>
+            <tr><td>3</td><td>122.50</td><td>440.79 × 7% = 30.86</td><td>67.38 − 30.86 = 36.52</td><td>404.26</td></tr>
+            <tr><td>4</td><td>131.08</td><td>404.26 × 7% = 28.30</td><td>72.09 − 28.30 = 43.80</td><td>360.47</td></tr>
+            <tr><td>5</td><td>140.26</td><td>360.47 × 7% = 25.23</td><td>77.14 − 25.23 = 51.91</td><td>308.56</td></tr>
+          </table></div>
+          <p><b>出場</b>：企業價值 = 140.26 × 9 = 1,262.30；股權價值 = 1,262.30 − 308.56 = 953.74</p>
+          <p><b>報酬</b>：MOIC = 953.74 ÷ 405 = 2.355 倍；IRR = 2.355<sup>1/5</sup> − 1 = 18.68%</p>
+          <p><b>報酬拆解</b>：EBITDA 成長 (140.26 − 100) × 9 = 362.30；倍數擴張 (9 − 9) × 140.26 = 0；去槓桿 495 − 308.56 = 186.44；合計 548.74 = 953.74 − 405 ✓</p>
+          <p><b>評分</b>：IRR 18.68% ÷ 25% × 35 = 26.16；MOIC (2.355 − 1) ÷ 1.5 × 15 = 13.55；槓桿 (7 − 4.95) ÷ 3 × 15 = 10.25；利息保障最低為第 1 年 107 ÷ 34.65 = 3.09 倍 → (3.09 − 1.5) ÷ 2.5 × 15 = 9.53；報酬品質 12 + 8 = 20；合計 79.5 分。因 IRR 未達 20% 門檻，總分上限 69 分 → C 級。</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="card">
+      <details>
+        <summary>版本紀錄（與 AI 協作的修改過程）</summary>
+        <div class="body">
+          <ul class="log">
+            <li><b>v0 規格討論</b>：提出「做一個和自己背景相關的網頁」，AI 依會計研究所、槓桿收購研究與 PE 職涯目標，提出 LBO 試算器、新創股權稀釋模擬器、DCF 估值三個方案；選定 LBO 試算器。</li>
+            <li><b>v1.0 規格修改＋第一版實作</b>：要求 (1) 規格寫得更詳細；(2) 配色改為 Navy／Gold；(3) 輸出端新增交易評分、評語與建議。AI 據此產出 v1.0，新增五面向評分、A–F 等級、優勢／風險／建議三欄評語，以及反推最高可接受進場倍數的議價建議。</li>
+            <li><b>v1.0 自動測試</b>：以無頭瀏覽器實際操作網頁，測試三種情境（保守 F／37 分、基準 C／69 分、樂觀 A／87 分）、極端假設（舉債 85%、成長率 −8% → 股權歸零、F 級），並確認手機寬度 390px 無橫向捲動。</li>
+            <li><b>v1.0.1 部署修正</b>：上傳 GitHub 後網址只顯示 README。經檢查發現檔名為「LBO Model.html」，GitHub Pages 只會自動開啟 index.html；改名後重新部署成功。</li>
+            <li><b>v1.1 依老師回饋補強</b>：依「需完整記錄 AI 反覆調整過程，並附一組手算對照驗收結果」的回饋，新增本頁「驗收測試：手算對照」區塊（4 組測試，網頁載入時自動執行並顯示通過與否、可一鍵載入測試輸入）、測試 1 的逐年手算過程，以及本版本紀錄。</li>
+          </ul>
+        </div>
+      </details>
+    </section>
   </main>
 </div>
-<footer>LBO 報酬試算器 v1.0｜教學用簡化模型，非投資建議</footer>
+<footer>LBO 報酬試算器 v1.1｜教學用簡化模型，非投資建議</footer>
 
 <script>
 const INPUTS=[
@@ -450,8 +504,90 @@ document.querySelectorAll('.scen button').forEach(b=>b.addEventListener('click',
 }));
 $('reset').addEventListener('click',()=>{const o={};INPUTS.forEach(c=>o[c.id]=c.def);setVals(o);clearScen();document.querySelector('[data-s=base]').classList.add('active');});
 
+/* ---------- 驗收測試（手算預期值寫死，與模型輸出比對） ---------- */
+const BASE={ebitda:100,entryMult:9,debtPct:55,rate:7,growth:7,conv:55,years:5,exitMult:9,hurdle:20};
+const QA=[
+  {name:'測試 1：基準情境',desc:'EBITDA 100、進場 9x、舉債 55%、利率 7%、成長 7%、轉換率 55%、持有 5 年、出場 9x、門檻 20%',
+   p:BASE,
+   checks:[
+    ['股權投入',405,r=>r.eq0,'n',0.01],
+    ['第 1 年利息費用',34.65,r=>r.rows[1].interest,'n',0.01],
+    ['第 1 年償還債務',24.20,r=>r.rows[1].pay,'n',0.01],
+    ['第 5 年期末債務',308.56,r=>r.debtN,'n',0.01],
+    ['出場股權價值',953.74,r=>r.eqN,'n',0.01],
+    ['MOIC',2.355,r=>r.moic,'x',0.001],
+    ['IRR',0.1868,r=>r.irr,'p',0.0001],
+    ['最低利息保障倍數',3.09,r=>r.minCov,'x',0.01],
+    ['評分總分（原始 79.5，受門檻上限）',69,(r,s)=>s.total,'n',0],
+    ['等級','C',(r,s)=>s.grade,'t']
+   ]},
+  {name:'測試 2：無舉債、零成長',desc:'EBITDA 100、進場 10x、舉債 0%、成長 0%、轉換率 50%、持有 5 年、出場 10x',
+   p:{...BASE,entryMult:10,debtPct:0,growth:0,conv:50,exitMult:10},
+   checks:[
+    ['股權投入（= 企業價值）',1000,r=>r.eq0,'n',0.01],
+    ['累積現金（50 × 5 年）',250,r=>r.cashN,'n',0.01],
+    ['出場股權價值',1250,r=>r.eqN,'n',0.01],
+    ['MOIC',1.25,r=>r.moic,'x',0.001],
+    ['IRR（1.25^(1/5) − 1）',0.0456,r=>r.irr,'p',0.0001]
+   ]},
+  {name:'測試 3：報酬拆解恆等式',desc:'以測試 1 的輸入，檢查 EBITDA 成長 + 倍數擴張 + 去槓桿 = 出場股權價值 − 股權投入',
+   p:BASE,
+   checks:[
+    ['EBITDA 成長貢獻',362.30,r=>r.bGrowth,'n',0.01],
+    ['倍數擴張貢獻',0,r=>r.bMult,'n',0.01],
+    ['去槓桿貢獻',186.44,r=>r.bDelev,'n',0.01],
+    ['三項合計 = 股權增值',548.74,r=>r.bGrowth+r.bMult+r.bDelev,'n',0.01],
+    ['恆等式誤差',0,r=>Math.abs(r.bGrowth+r.bMult+r.bDelev-(r.eqN-r.eq0)),'n',0.000001]
+   ]},
+  {name:'測試 4：股權歸零（壓力情境）',desc:'進場 10x、舉債 80%、利率 12%、成長 −10%、轉換率 30%、持有 5 年、出場 5x',
+   p:{...BASE,entryMult:10,debtPct:80,rate:12,growth:-10,conv:30,exitMult:5},
+   checks:[
+    ['出場 EBITDA（100 × 0.9⁵）',59.05,r=>r.eN,'n',0.01],
+    ['出場企業價值（59.05 × 5）',295.25,r=>r.evN,'n',0.01],
+    ['出場股權價值是否 ≤ 0','是',r=>r.eqN<=0?'是':'否','t'],
+    ['IRR','−100%',r=>r.irr<=-1?'−100%':pct(r.irr),'t'],
+    ['等級','F',(r,s)=>s.grade,'t']
+   ]}
+];
+function fmtQA(v,k){
+  if(k==='t')return v;
+  if(k==='p')return (v*100).toFixed(2)+'%';
+  if(k==='x')return v.toFixed(3)+'x';
+  return v.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function runQA(){
+  let pass=0,total=0,html='';
+  QA.forEach((tc,i)=>{
+    const r=model(tc.p), s=score(tc.p,r);
+    let rows='<tr><th>檢查項目</th><th>手算預期值</th><th>模型輸出</th><th>差異</th><th>結果</th></tr>';
+    tc.checks.forEach(([label,exp,fn,kind,tol])=>{
+      const got=fn(r,s);
+      let ok,diff;
+      if(kind==='t'){ok=got===exp;diff='–';}
+      else{
+        const d=Math.abs(got-exp);
+        const t=tol===0?0.5:tol;   // 手算值四捨五入造成的誤差在容許範圍內
+        ok=d<=t;
+        diff=kind==='p'?(d*100).toFixed(3)+' 個百分點':d.toFixed(4);
+      }
+      total++;if(ok)pass++;
+      rows+=`<tr><td>${label}</td><td>${fmtQA(exp,kind)}</td><td>${fmtQA(got,kind)}</td><td>${diff}</td><td class="${ok?'ok':'bad'}">${ok?'✓ 通過':'✗ 不符'}</td></tr>`;
+    });
+    html+=`<div class="qa-case"><div class="qa-head"><h4>${tc.name}</h4><button class="qa-load" data-i="${i}">載入此組輸入</button></div>
+      <div class="qa-in">${tc.desc}</div><div class="tscroll"><table>${rows}</table></div></div>`;
+  });
+  $('qaCases').innerHTML=html;
+  const sum=$('qaSummary');
+  sum.className='qa-sum '+(pass===total?'pass':'fail');
+  sum.textContent=`共 ${total} 項檢查，通過 ${pass} 項${pass===total?'，全部通過 ✓':''}`;
+  document.querySelectorAll('.qa-load').forEach(b=>b.addEventListener('click',()=>{
+    setVals(QA[+b.dataset.i].p);clearScen();window.scrollTo({top:0,behavior:'smooth'});
+  }));
+}
+
 buildInputs();
 update();
+runQA();
 </script>
 </body>
 </html>
